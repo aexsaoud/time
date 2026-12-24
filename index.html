@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Time Master</title>
+
+    <!-- Google Fonts (graceful offline fallback to system-ui) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           100% PURE CSS CLAYMORPHISM SYSTEM (ZERO TAILWIND CDN)
+           Offline-ready, instant-load, Android APK flicker-free
+           ========================================================= */
+        :root {
+            --bg-start: #eae6ff;
+            --bg-end: #f6f4ff;
+            --clay-surface: #f5f3ff;
+            --clay-surface-alt: #efecff;
+            --clay-text: #1e2952;
+            --clay-text-strong: #1e3a8a;
+            --clay-muted: #6b7294;
+            --clay-subtle: #94a3b8;
+            --accent-indigo: #5b54f0;
+            --accent-pink: #ec4899;
+            --accent-sky: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-rose: #e11d48;
+            --clay-shadow-outer: 14px 14px 30px rgba(154, 142, 209, 0.34), -9px -9px 22px rgba(255, 255, 255, 0.92);
+            --clay-shadow-inner: inset 5px 5px 11px rgba(255, 255, 255, 0.95), inset -5px -5px 12px rgba(169, 158, 222, 0.3);
+            --clay-inset: inset 5px 5px 11px rgba(166, 155, 219, 0.32), inset -5px -5px 11px rgba(255, 255, 255, 0.95);
+            --clay-btn-shadow: 7px 7px 15px rgba(154, 142, 209, 0.32), -4px -4px 10px rgba(255, 255, 255, 0.85), inset 3px 3px 7px rgba(255, 255, 255, 0.85), inset -3px -3px 7px rgba(169, 158, 222, 0.25);
+            --wheel-divider: rgba(139, 128, 196, 0.28);
+            --wheel-fade-bg: #efecff;
+            --dock-bg: rgba(245, 243, 255, 0.94);
+            --lap-row-bg: rgba(255, 255, 255, 0.55);
+        }
+
+        html.dark {
+            --bg-start: #151728;
+            --bg-end: #1d2038;
+            --clay-surface: #242742;
+            --clay-surface-alt: #1d2036;
+            --clay-text: #f1f5ff;
+            --clay-text-strong: #e0e7ff;
+            --clay-muted: #98a0c7;
+            --clay-subtle: #8b93b8;
+            --accent-indigo: #818cf8;
+            --clay-shadow-outer: 14px 14px 32px rgba(7, 8, 18, 0.65), -7px -7px 20px rgba(56, 61, 102, 0.32);
+            --clay-shadow-inner: inset 4px 4px 10px rgba(72, 77, 125, 0.42), inset -5px -5px 12px rgba(11, 12, 26, 0.65);
+            --clay-inset: inset 5px 5px 12px rgba(10, 11, 24, 0.72), inset -4px -4px 10px rgba(62, 67, 110, 0.34);
+            --clay-btn-shadow: 7px 7px 16px rgba(7, 8, 18, 0.6), -4px -4px 10px rgba(60, 65, 108, 0.28), inset 3px 3px 6px rgba(76, 82, 132, 0.42), inset -3px -3px 7px rgba(11, 12, 26, 0.6);
+            --wheel-divider: rgba(148, 163, 218, 0.22);
+            --wheel-fade-bg: #1d2036;
+            --dock-bg: rgba(36, 39, 66, 0.95);
+            --lap-row-bg: rgba(30, 41, 59, 0.45);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            color: var(--clay-text);
+            font-family: "Outfit", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Clean numeric styling */
+        .digit-display,
+        .mono-num {
+            font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "zero" 0, "tnum" 1;
+            letter-spacing: 0.12em;
+        }
+
+        .digit-display {
+            padding-left: 0.12em;
+            font-weight: 700;
+        }
+
+        /* SVG icon sizes */
+        .ico { width: 20px; height: 20px; flex-shrink: 0; }
+        .ico-sm { width: 16px; height: 16px; flex-shrink: 0; }
+        .ico-xs { width: 14px; height: 14px; flex-shrink: 0; }
+        .ico-lg { width: 34px; height: 34px; flex-shrink: 0; }
+
+        /* =========================================================
+           CLAYMORPHIC SURFACES & BUTTONS
+           ========================================================= */
+        .clay-card {
+            background: var(--clay-surface);
+            border-radius: 32px;
+            box-shadow: var(--clay-shadow-outer), var(--clay-shadow-inner);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .clay-inset {
+            background: var(--clay-surface-alt);
+            border-radius: 22px;
+            box-shadow: var(--clay-inset);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .clay-btn {
+            background: var(--clay-surface);
+            color: var(--clay-text);
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--clay-btn-shadow);
+            font-family: inherit;
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (hover: hover) {
+            .clay-btn:hover { transform: translateY(-2px); }
+            .nav-tab:hover { color: var(--accent-indigo); }
+        }
+
+        .clay-btn:active {
+            transform: scale(0.95) translateY(1px);
+            box-shadow: var(--clay-inset);
+        }
+
+        .clay-btn-indigo {
+            background: linear-gradient(145deg, #6b63ff, #4f46e5);
+            color: #ffffff;
+            box-shadow: 7px 9px 18px rgba(79, 70, 229, 0.36), inset 3px 3px 7px rgba(165, 160, 255, 0.58), inset -3px -3px 9px rgba(49, 41, 168, 0.55);
+        }
+
+        .clay-btn-emerald {
+            background: linear-gradient(145deg, #34d399, #10b981);
+            color: #ffffff;
+            box-shadow: 7px 9px 18px rgba(16, 185, 129, 0.34), inset 3px 3px 7px rgba(167, 243, 208, 0.58), inset -3px -3px 9px rgba(5, 122, 85, 0.48);
+        }
+
+        .clay-btn-amber {
+            background: linear-gradient(145deg, #fbbf24, #f59e0b);
+            color: #ffffff;
+            box-shadow: 7px 9px 18px rgba(245, 158, 11, 0.34), inset 3px 3px 7px rgba(254, 240, 138, 0.62), inset -3px -3px 9px rgba(180, 83, 9, 0.48);
+        }
+
+        .clay-btn-rose {
+            background: linear-gradient(145deg, #fb7185, #e11d48);
+            color: #ffffff;
+            box-shadow: 7px 9px 18px rgba(225, 29, 72, 0.34), inset 3px 3px 7px rgba(254, 205, 211, 0.55), inset -3px -3px 9px rgba(159, 18, 57, 0.5);
+        }
+
+        /* =========================================================
+           HEADER & MAIN SHELL
+           ========================================================= */
+        .app-header {
+            width: 100%;
+            padding: 6px 16px 4px;
+        }
+
+        .header-inner {
+            max-width: 576px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            margin: 0;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--accent-indigo);
+            line-height: 1.25;
+        }
+
+        .theme-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            color: var(--accent-indigo);
+        }
+
+        html.dark .theme-btn {
+            color: #fcd34d;
+        }
+
+        .main-shell {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .tab-section {
+            width: 100%;
+            max-width: 576px;
+            margin: auto 0;
+        }
+
+        .section-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card-pad {
+            padding: 24px 20px;
+        }
+
+        @media (min-width: 640px) {
+            .card-pad {
+                padding: 32px 28px;
+            }
+        }
+
+        .section-kicker {
+            margin: 0 0 22px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent-indigo);
+            text-align: center;
+        }
+
+        /* =========================================================
+           1. CLOCK & ALARMS
+           ========================================================= */
+        .clock-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .watch-face {
+            width: min(76vw, 316px);
+            height: min(76vw, 316px);
+            background: var(--clay-surface);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                16px 16px 34px rgba(150, 138, 206, 0.34),
+                -11px -11px 26px rgba(255, 255, 255, 0.96),
+                inset 6px 6px 15px rgba(255, 255, 255, 0.95),
+                inset -6px -6px 15px rgba(168, 158, 220, 0.28);
+            position: relative;
+        }
+
+        html.dark .watch-face {
+            background: #222540;
+            box-shadow:
+                16px 16px 34px rgba(7, 8, 18, 0.72),
+                -8px -8px 22px rgba(60, 65, 110, 0.32),
+                inset 5px 5px 13px rgba(74, 80, 130, 0.4),
+                inset -6px -6px 15px rgba(10, 11, 24, 0.7);
+        }
+
+        .watch-svg {
+            width: 100%;
+            height: 100%;
+            user-select: none;
+        }
+
+        .digital-pill {
+            width: 100%;
+            padding: 16px 14px;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .digital-num {
+            font-size: clamp(1.95rem, 8.5vw, 3rem);
+            color: var(--clay-text-strong);
+            line-height: 1;
+        }
+
+        .digital-colon {
+            font-size: clamp(1.6rem, 6.5vw, 2.3rem);
+            font-weight: 700;
+            color: var(--accent-sky);
+            animation: pulseSoft 1.2s ease-in-out infinite;
+        }
+
+        .digital-ampm {
+            font-size: clamp(1.05rem, 4.5vw, 1.45rem);
+            font-weight: 800;
+            color: #d946ef;
+            margin-left: 4px;
+        }
+
+        .date-pill {
+            padding: 10px 20px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--clay-muted);
+        }
+
+        /* =========================================================
+           2. STOPWATCH
+           ========================================================= */
+        .sw-display {
+            padding: 24px 12px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 8px;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .sw-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sw-num {
+            font-size: clamp(1.85rem, 8vw, 3rem);
+            line-height: 1;
+        }
+
+        .sw-ms-num {
+            font-size: clamp(1.2rem, 5vw, 1.85rem);
+            line-height: 1;
+            color: #d946ef;
+        }
+
+        .sw-unit {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--clay-subtle);
+            margin-top: 8px;
+        }
+
+        .sw-sep {
+            font-size: clamp(1.5rem, 6vw, 2.3rem);
+            color: var(--accent-indigo);
+            opacity: 0.45;
+            padding-bottom: 22px;
+        }
+
+        .sw-btn-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sw-main-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+        }
+
+        .sw-sub-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+        }
+
+        .laps-box {
+            margin-top: 22px;
+            padding: 14px;
+            max-height: 210px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .laps-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--clay-subtle);
+            padding: 0 8px 8px;
+        }
+
+        .laps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .lap-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: var(--lap-row-bg);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           3, 4, 5. WHEEL PICKERS, TIMER, TIME DURATION, AGE
+           ========================================================= */
+        .wheel-labels-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--clay-subtle);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .wheel-picker-container {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+            border-radius: 22px;
+            background: var(--clay-surface-alt);
+            box-shadow: var(--clay-inset);
+            user-select: none;
+            touch-action: pan-y;
+            padding: 0 8px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .wheel-picker-dob {
+            grid-template-columns: 1.45fr 0.6fr 0.95fr;
+        }
+
+        .wheel-picker-compact {
+            height: 176px;
+        }
+
+        .wheel-highlight-bar {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            right: 12px;
+            height: 44px;
+            transform: translateY(-50%);
+            border-top: 1.5px solid var(--wheel-divider);
+            border-bottom: 1.5px solid var(--wheel-divider);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .wheel-fade-top,
+        .wheel-fade-bottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 68px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .wheel-fade-top {
+            top: 0;
+            background: linear-gradient(to bottom, var(--wheel-fade-bg) 14%, transparent 100%);
+        }
+
+        .wheel-fade-bottom {
+            bottom: 0;
+            background: linear-gradient(to top, var(--wheel-fade-bg) 14%, transparent 100%);
+        }
+
+        .wheel-column {
+            height: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            position: relative;
+            z-index: 1;
+            cursor: grab;
+            scrollbar-width: none;
+        }
+
+        .wheel-column::-webkit-scrollbar {
+            display: none;
+        }
+
+        .wheel-column:active {
+            cursor: grabbing;
+        }
+
+        .wheel-spacer {
+            height: 88px;
+            flex-shrink: 0;
+        }
+
+        .wheel-picker-compact .wheel-spacer {
+            height: 66px;
+        }
+
+        .wheel-item {
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: center;
+            font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+            font-feature-settings: "zero" 0, "tnum" 1;
+            font-weight: 500;
+            font-size: 0.98rem;
+            letter-spacing: 0.08em;
+            color: var(--clay-muted);
+            opacity: 0.42;
+            transform: scale(0.94);
+            transition: transform 0.12s ease, opacity 0.12s ease, color 0.12s ease;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 4px;
+        }
+
+        .wheel-item.near {
+            opacity: 0.72;
+            transform: scale(0.98);
+        }
+
+        .wheel-item.selected {
+            color: var(--clay-text);
+            font-weight: 700;
+            font-size: 1.15rem;
+            opacity: 1;
+            transform: scale(1.03);
+        }
+
+        .timer-running-box {
+            padding: 30px 16px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .timer-big {
+            font-size: clamp(2.2rem, 10vw, 3.6rem);
+            color: var(--accent-indigo);
+        }
+
+        .timer-status {
+            margin-top: 10px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #d946ef;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .pill-action-btn {
+            padding: 13px 28px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+
+        /* Time Calc Switch */
+        .tc-switch-bar {
+            padding: 6px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-radius: 18px;
+        }
+
+        .tc-tab-btn {
+            padding: 11px 8px;
+            border-radius: 13px;
+            border: none;
+            background: transparent;
+            color: var(--clay-muted);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tc-tab-btn.active {
+            background: linear-gradient(145deg, #6b63ff, #4f46e5);
+            color: #ffffff;
+            box-shadow: 5px 6px 14px rgba(79, 70, 229, 0.32);
+        }
+
+        .result-box {
+            padding: 20px 16px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .result-kicker {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--clay-subtle);
+            margin-bottom: 6px;
+        }
+
+        .result-big {
+            font-size: clamp(1.8rem, 7vw, 2.4rem);
+            color: var(--accent-indigo);
+        }
+
+        .result-note {
+            font-size: 0.72rem;
+            color: var(--clay-subtle);
+            margin-top: 6px;
+        }
+
+        /* Age Grid */
+        .age-sub {
+            margin: -14px 0 18px;
+            font-size: 0.8rem;
+            color: var(--clay-muted);
+            text-align: center;
+        }
+
+        .age-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .age-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .age-stat-card {
+            padding: 15px 8px;
+            text-align: center;
+        }
+
+        .age-stat-num {
+            font-size: clamp(1.45rem, 6vw, 1.9rem);
+        }
+
+        .age-stat-lbl {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--clay-subtle);
+            margin-top: 4px;
+        }
+
+        .age-bday-pill {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--clay-muted);
+        }
+
+        /* =========================================================
+           BOTTOM FLOATING NAVIGATION DOCK
+           ========================================================= */
+        .bottom-dock-wrap {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            padding: 8px 12px max(12px, env(safe-area-inset-bottom, 12px));
+            pointer-events: none;
+        }
+
+        .bottom-dock {
+            pointer-events: auto;
+            max-width: 576px;
+            margin: 0 auto;
+            padding: 6px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            background: var(--dock-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 28px;
+            box-shadow: var(--clay-shadow-outer), var(--clay-shadow-inner);
+        }
+
+        .nav-tab {
+            border: none;
+            background: transparent;
+            color: var(--clay-muted);
+            border-radius: 20px;
+            padding: 9px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-tab.active-tab {
+            background: linear-gradient(145deg, #6b63ff, #4f46e5);
+            color: #ffffff !important;
+            box-shadow: 5px 7px 14px rgba(79, 70, 229, 0.35), inset 2px 2px 5px rgba(173, 168, 255, 0.55), inset -2px -2px 7px rgba(48, 40, 163, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================================
+           SWITCHES, DAY PILLS & MODALS
+           ========================================================= */
+        .clay-switch {
+            width: 50px;
+            height: 28px;
+            border-radius: 999px;
+            background: var(--clay-surface-alt);
+            box-shadow: var(--clay-inset);
+            position: relative;
+            cursor: pointer;
+            transition: background 0.22s ease;
+            flex-shrink: 0;
+            border: none;
+            padding: 0;
+        }
+
+        .clay-switch.on {
+            background: linear-gradient(145deg, #6b63ff, #4f46e5);
+            box-shadow: inset 2px 2px 6px rgba(48, 40, 163, 0.5);
+        }
+
+        .clay-switch-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .clay-switch.on .clay-switch-thumb {
+            transform: translateX(22px);
+        }
+
+        .day-pill {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--clay-surface-alt);
+            color: var(--clay-muted);
+            box-shadow: var(--clay-inset);
+            cursor: pointer;
+            transition: all 0.16s ease;
+            border: none;
+        }
+
+        .day-pill.active {
+            background: linear-gradient(145deg, #6b63ff, #4f46e5);
+            color: #ffffff;
+            box-shadow: 4px 4px 10px rgba(79, 70, 229, 0.35);
+            transform: scale(1.06);
+        }
+
+        /* Overlays & Modals */
+        .overlay-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .overlay-center {
+            align-items: center;
+            padding: 18px;
+        }
+
+        @media (min-width: 640px) {
+            .overlay-backdrop {
+                align-items: center;
+                padding: 18px;
+            }
+        }
+
+        .alarm-modal {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            scrollbar-width: none;
+        }
+
+        .alarm-modal::-webkit-scrollbar {
+            display: none;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-head-title {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--clay-text);
+        }
+
+        .modal-close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: var(--clay-muted);
+        }
+
+        .field-block {
+            margin-bottom: 14px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--clay-subtle);
+            margin: 0 0 6px 4px;
+        }
+
+        .field-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+
+        .preset-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--clay-subtle);
+        }
+
+        .preset-link-btn {
+            border: none;
+            background: transparent;
+            color: var(--accent-indigo);
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .days-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .text-input-box {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 16px;
+        }
+
+        .text-input-box input,
+        .text-input-box select {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--clay-text);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .tone-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 13px;
+            color: var(--accent-indigo);
+            flex-shrink: 0;
+        }
+
+        /* Custom MP3 Upload Bar */
+        .mp3-upload-row {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mp3-name {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--clay-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mp3-name.has-file {
+            color: #d946ef;
+        }
+
+        .mp3-btn {
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-indigo);
+            flex-shrink: 0;
+        }
+
+        .mp3-clear-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            color: var(--accent-rose);
+            flex-shrink: 0;
+        }
+
+        .vol-vib-row {
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .vol-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .vol-slider {
+            width: 100%;
+            accent-color: #5b54f0;
+            cursor: pointer;
+        }
+
+        .vib-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--clay-muted);
+            flex-shrink: 0;
+        }
+
+        .modal-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 0.86rem;
+            font-weight: 800;
+        }
+
+        /* Ringing Overlay & Generic Modal */
+        .ring-card {
+            width: 100%;
+            max-width: 360px;
+            padding: 28px 22px;
+            text-align: center;
+        }
+
+        .ring-bell-circle {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: ringShake 0.7s ease-in-out infinite;
+        }
+
+        .ring-kicker {
+            margin: 0 0 4px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            color: var(--accent-rose);
+        }
+
+        .ring-time {
+            font-size: 2.3rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .ring-label {
+            margin: 0 0 24px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--clay-muted);
+        }
+
+        .generic-icon-circle {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-indigo);
+        }
+
+        /* Toast */
+        .toast-wrap {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 70;
+        }
+
+        .toast-pill {
+            padding: 10px 18px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        @keyframes ringShake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-16deg); }
+            40% { transform: rotate(16deg); }
+            60% { transform: rotate(-12deg); }
+            80% { transform: rotate(12deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Minimal Top Header Bar -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-row">
+                <div class="brand-icon clay-btn-indigo" aria-hidden="true">
+                    <svg class="ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+                </div>
+                <h1 class="brand-title">Time Master</h1>
+            </div>
+
+            <button type="button" onclick="toggleTheme()" id="theme-fab-btn" aria-label="Toggle Light/Dark Mode" class="clay-btn theme-btn">
+                <span id="fab-theme-icon">
+                    <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-shell">
+
+        <!-- =========================================
+             1. CLOCK & MULTI-ALARM SECTION
+             ========================================= -->
+        <section id="clock-section" class="tab-section section-stack animate-fade-up">
+
+            <!-- Enlarged Analog + Digital Clock Card -->
+            <div class="clay-card card-pad clock-card">
+                <div class="watch-face">
+                    <svg viewBox="0 0 260 260" class="watch-svg">
+                        <g id="clock-marks"></g>
+                        <line id="hand-hour" x1="130" y1="130" x2="130" y2="74"
+                              stroke="#4f46e5" stroke-width="6.8" stroke-linecap="round"
+                              transform="rotate(0 130 130)" />
+                        <line id="hand-minute" x1="130" y1="130" x2="130" y2="50"
+                              stroke="#6366f1" stroke-width="4.6" stroke-linecap="round"
+                              transform="rotate(0 130 130)" />
+                        <g id="hand-second" transform="rotate(0 130 130)">
+                            <line x1="130" y1="154" x2="130" y2="38"
+                                  stroke="#ec4899" stroke-width="2.4" stroke-linecap="round" />
+                        </g>
+                        <circle cx="130" cy="130" r="7.5" fill="#ffffff" stroke="#ec4899" stroke-width="3" />
+                    </svg>
+                </div>
+
+                <!-- 12-Hour Digital Clock Pill -->
+                <div class="clay-inset digital-pill">
+                    <span id="clock-hr" class="digit-display digital-num">12</span>
+                    <span class="digital-colon">:</span>
+                    <span id="clock-min" class="digit-display digital-num">00</span>
+                    <span class="digital-colon">:</span>
+                    <span id="clock-sec" class="digit-display digital-num">00</span>
+                    <span id="clock-ampm" class="digital-ampm">PM</span>
+                </div>
+
+                <!-- Date Pill -->
+                <div class="clay-inset date-pill">
+                    <svg class="ico-sm" style="color: var(--accent-indigo);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span id="date-display">Loading Date...</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             2. STOPWATCH SECTION
+             ========================================= -->
+        <section id="stopwatch-section" class="tab-section hidden animate-fade-up">
+            <div class="clay-card card-pad">
+                <p class="section-kicker">STOPWATCH</p>
+
+                <div class="clay-inset sw-display">
+                    <div class="sw-col">
+                        <div id="sw-hours" class="digit-display sw-num">00</div>
+                        <span class="sw-unit">HRS</span>
+                    </div>
+                    <div class="sw-sep">:</div>
+                    <div class="sw-col">
+                        <div id="sw-mins" class="digit-display sw-num">00</div>
+                        <span class="sw-unit">MINS</span>
+                    </div>
+                    <div class="sw-sep">:</div>
+                    <div class="sw-col">
+                        <div id="sw-secs" class="digit-display sw-num">00</div>
+                        <span class="sw-unit">SECS</span>
+                    </div>
+                    <div class="sw-col" style="margin-left:4px;">
+                        <div id="sw-ms" class="digit-display sw-ms-num">.00</div>
+                        <span class="sw-unit" style="color:#d946ef;">MS</span>
+                    </div>
+                </div>
+
+                <div class="sw-btn-row">
+                    <button type="button" onclick="startStopwatch()" id="sw-start" class="clay-btn clay-btn-emerald sw-main-btn" aria-label="Start Stopwatch">
+                        <svg class="ico" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                    </button>
+                    <button type="button" onclick="pauseStopwatch()" id="sw-pause" class="hidden clay-btn clay-btn-amber sw-main-btn" aria-label="Pause Stopwatch">
+                        <svg class="ico" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
+                    </button>
+                    <button type="button" onclick="recordLap()" id="sw-lap-btn" class="clay-btn sw-sub-btn" style="color:var(--accent-indigo);" title="Lap">
+                        <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1v19"/></svg>
+                    </button>
+                    <button type="button" onclick="resetStopwatch()" class="clay-btn sw-sub-btn" style="color:var(--accent-rose);" title="Reset">
+                        <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M20.49 9A9 9 0 005.64 5.64L4 9m16 6l-1.64 3.36A9 9 0 013.51 15"/></svg>
+                    </button>
+                </div>
+
+                <div id="sw-laps-wrapper" class="hidden clay-inset laps-box">
+                    <div class="laps-header">
+                        <span>Lap</span>
+                        <span>Split / Total</span>
+                    </div>
+                    <div id="sw-laps-list" class="laps-list mono-num"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             3. TIMER SECTION
+             ========================================= -->
+        <section id="timer-section" class="tab-section hidden animate-fade-up">
+            <div class="clay-card card-pad">
+                <p class="section-kicker">COUNTDOWN TIMER</p>
+
+                <div id="timer-input">
+                    <div class="wheel-labels-3">
+                        <span>Hours</span>
+                        <span>Minutes</span>
+                        <span>Seconds</span>
+                    </div>
+                    <div class="wheel-picker-container">
+                        <div class="wheel-fade-top"></div>
+                        <div class="wheel-highlight-bar"></div>
+                        <div class="wheel-fade-bottom"></div>
+                        <div id="wheel-timer-hr" class="wheel-column"></div>
+                        <div id="wheel-timer-min" class="wheel-column"></div>
+                        <div id="wheel-timer-sec" class="wheel-column"></div>
+                    </div>
+                </div>
+
+                <div id="timer-display-container" class="hidden clay-inset timer-running-box">
+                    <div id="timer-display" class="digit-display timer-big">00:00:00</div>
+                    <div id="timer-status-text" class="timer-status">Counting Down...</div>
+                </div>
+
+                <div class="action-row">
+                    <button type="button" onclick="toggleTimer()" id="timer-start-btn" class="clay-btn clay-btn-indigo pill-action-btn">
+                        <svg class="ico-sm" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                        START
+                    </button>
+                    <button type="button" onclick="resetTimer()" class="clay-btn pill-action-btn">
+                        RESET
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             4. TIME DURATION SECTION
+             ========================================= -->
+        <section id="timecalc-section" class="tab-section hidden animate-fade-up">
+            <div class="clay-card card-pad">
+                <p class="section-kicker">TIME DURATION</p>
+
+                <div class="clay-inset tc-switch-bar">
+                    <button type="button" onclick="setTimeCalcTarget('start')" id="tc-btn-start" class="tc-tab-btn active">
+                        Start: <span id="tc-start-label" class="mono-num">09:00 AM</span>
+                    </button>
+                    <button type="button" onclick="setTimeCalcTarget('end')" id="tc-btn-end" class="tc-tab-btn">
+                        End: <span id="tc-end-label" class="mono-num">05:30 PM</span>
+                    </button>
+                </div>
+
+                <div class="wheel-labels-3">
+                    <span>Hour</span>
+                    <span>Minute</span>
+                    <span>Period</span>
+                </div>
+                <div class="wheel-picker-container">
+                    <div class="wheel-fade-top"></div>
+                    <div class="wheel-highlight-bar"></div>
+                    <div class="wheel-fade-bottom"></div>
+                    <div id="wheel-tc-hr" class="wheel-column"></div>
+                    <div id="wheel-tc-min" class="wheel-column"></div>
+                    <div id="wheel-tc-ampm" class="wheel-column"></div>
+                </div>
+
+                <div class="clay-inset result-box">
+                    <div class="result-kicker">TOTAL DURATION</div>
+                    <div id="tc-result" class="digit-display result-big">8h 30m</div>
+                    <div class="result-note">*Auto-calculates forward in time (up to 24h)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             5. AGE / BIRTH CALCULATOR
+             ========================================= -->
+        <section id="age-section" class="tab-section hidden animate-fade-up">
+            <div class="clay-card card-pad">
+                <p class="section-kicker">BIRTH &amp; AGE CALCULATOR</p>
+                <p class="age-sub">Slide the wheels to auto-calculate your age</p>
+
+                <div class="wheel-picker-container wheel-picker-dob">
+                    <div class="wheel-fade-top"></div>
+                    <div class="wheel-highlight-bar"></div>
+                    <div class="wheel-fade-bottom"></div>
+                    <div id="wheel-dob-month" class="wheel-column"></div>
+                    <div id="wheel-dob-day" class="wheel-column"></div>
+                    <div id="wheel-dob-year" class="wheel-column"></div>
+                </div>
+
+                <div class="age-stack">
+                    <div class="clay-inset age-stat-card">
+                        <div id="age-total-days" class="digit-display result-big">0</div>
+                        <div class="age-stat-lbl">Total Days Alive</div>
+                    </div>
+                    <div class="age-grid-3">
+                        <div class="clay-inset age-stat-card">
+                            <div id="age-years" class="digit-display age-stat-num" style="color:var(--accent-indigo);">0</div>
+                            <div class="age-stat-lbl">Years</div>
+                        </div>
+                        <div class="clay-inset age-stat-card">
+                            <div id="age-months" class="digit-display age-stat-num" style="color:#d946ef;">0</div>
+                            <div class="age-stat-lbl">Months</div>
+                        </div>
+                        <div class="clay-inset age-stat-card">
+                            <div id="age-days" class="digit-display age-stat-num" style="color:var(--accent-sky);">0</div>
+                            <div class="age-stat-lbl">Days</div>
+                        </div>
+                    </div>
+                    <div class="clay-inset age-bday-pill">
+                        <svg class="ico-sm" style="color:#d946ef;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+                        <span id="age-next-bday">Next birthday info</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         BOTTOM FLOATING CLAY NAVIGATION DOCK
+         ========================================= -->
+    <div class="bottom-dock-wrap">
+        <nav class="bottom-dock">
+            <button type="button" onclick="switchTab('clock')" id="tab-clock" class="nav-tab active-tab">
+                <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+                <span>Clock</span>
+            </button>
+            <button type="button" onclick="switchTab('stopwatch')" id="tab-stopwatch" class="nav-tab">
+                <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></svg>
+                <span>Stopwatch</span>
+            </button>
+            <button type="button" onclick="switchTab('timer')" id="tab-timer" class="nav-tab">
+                <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2h12M6 22h12M7 2v4.5a5 5 0 002.2 4.1L11 12l-1.8 1.4A5 5 0 007 17.5V22M17 2v4.5a5 5 0 01-2.2 4.1L13 12l1.8 1.4a5 5 0 012.2 4.1V22"/></svg>
+                <span>Timer</span>
+            </button>
+            <button type="button" onclick="switchTab('timecalc')" id="tab-timecalc" class="nav-tab">
+                <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path stroke-linecap="round" d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg>
+                <span>Time</span>
+            </button>
+            <button type="button" onclick="switchTab('age')" id="tab-age" class="nav-tab">
+                <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M5 20v-7a2 2 0 012-2h10a2 2 0 012 2v7M9 11V8m6 3V8m-3 3V7m0-3c.8 1 .8 2 0 3-.8-1-.8-2 0-3z"/></svg>
+                <span>Age</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- =========================================
+         TOAST & GENERIC MODAL
+         ========================================= -->
+    <div id="toast-box" class="toast-wrap hidden">
+        <div class="clay-card toast-pill animate-pop-in">
+            <svg class="ico-sm" style="color:var(--accent-indigo);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 12v4"/></svg>
+            <span id="toast-msg">Notification</span>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="overlay-backdrop overlay-center hidden" onclick="handleGenericModalBackdrop(event)">
+        <div class="clay-card ring-card animate-pop-in">
+            <div class="generic-icon-circle clay-inset">
+                <svg class="ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </div>
+            <h3 id="modal-title" style="margin:0 0 8px;font-size:1.2rem;font-weight:800;">Notice</h3>
+            <p id="modal-body" style="margin:0 0 22px;font-size:0.86rem;color:var(--clay-muted);">Message goes here.</p>
+            <div id="modal-actions" style="display:flex;justify-content:center;gap:10px;"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           2. SHARED AUDIO ENGINE (WEB AUDIO + CUSTOM MP3 PLAYBACK)
+           ========================================================= */
+        let sharedAudioCtx = null;
+        let activeCustomAudioEl = null;
+        let previewStopTimer = null;
+
+        function ensureAudioContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+                return sharedAudioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        document.addEventListener('pointerdown', ensureAudioContext, { once: true });
+
+        function stopCustomAudioEl() {
+            clearTimeout(previewStopTimer);
+            if (activeCustomAudioEl) {
+                try {
+                    activeCustomAudioEl.pause();
+                    activeCustomAudioEl.currentTime = 0;
+                } catch (e) {}
+                activeCustomAudioEl = null;
+            }
+        }
+
+        function playTonePattern(tone = 'chime', volume = 0.8) {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+
+            const vol = Math.max(0.1, Math.min(1, Number(volume) || 0.8)) * 0.25;
+            const now = ctx.currentTime;
+
+            const sequences = {
+                chime: [
+                    { f: 523.25, t: 0, d: 0.22, type: 'sine' },
+                    { f: 659.25, t: 0.22, d: 0.22, type: 'sine' },
+                    { f: 783.99, t: 0.44, d: 0.35, type: 'sine' }
+                ],
+                melody: [
+                    { f: 587.33, t: 0, d: 0.18, type: 'triangle' },
+                    { f: 739.99, t: 0.18, d: 0.18, type: 'triangle' },
+                    { f: 880.00, t: 0.36, d: 0.22, type: 'triangle' },
+                    { f: 1174.66, t: 0.58, d: 0.32, type: 'triangle' }
+                ],
+                digital: [
+                    { f: 960, t: 0, d: 0.11, type: 'square' },
+                    { f: 960, t: 0.16, d: 0.11, type: 'square' },
+                    { f: 960, t: 0.32, d: 0.11, type: 'square' },
+                    { f: 960, t: 0.48, d: 0.11, type: 'square' }
+                ],
+                pulse: [
+                    { f: 440, t: 0, d: 0.35, type: 'sine' },
+                    { f: 554.37, t: 0.4, d: 0.35, type: 'sine' }
+                ]
+            };
+
+            const notes = sequences[tone] || sequences.chime;
+            notes.forEach((n) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = n.type;
+                osc.frequency.setValueAtTime(n.f, now + n.t);
+                gain.gain.setValueAtTime(vol, now + n.t);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + n.t);
+                osc.stop(now + n.t + n.d);
+            });
+        }
+
+        async function playCustomAudio(audioUrl, volume = 0.8, loop = false) {
+            stopCustomAudioEl();
+            if (!audioUrl) return false;
+            try {
+                const audio = new Audio(audioUrl);
+                audio.volume = Math.max(0.1, Math.min(1, Number(volume) || 0.8));
+                audio.loop = loop;
+                activeCustomAudioEl = audio;
+                await audio.play();
+                return true;
+            } catch (e) {
+                stopCustomAudioEl();
+                return false;
+            }
+        }
+
+        /* =========================================================
+           3. TOAST & MODAL UTILITIES
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+        }
+
+        function closeGenericModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function handleGenericModalBackdrop(e) {
+            if (e.target && e.target.id === 'modal-overlay') closeGenericModal();
+        }
+
+        function showModal({ title, body, buttons = [] }) {
+            const overlay = document.getElementById('modal-overlay');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+
+            const actions = document.getElementById('modal-actions');
+            actions.innerHTML = '';
+            buttons.forEach((btn) => {
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.className = `clay-btn pill-action-btn ${btn.classes || ''}`;
+                el.textContent = btn.text;
+                el.onclick = () => {
+                    closeGenericModal();
+                    if (btn.onClick) btn.onClick();
+                };
+                actions.appendChild(el);
+            });
+
+            overlay.classList.remove('hidden');
+        }
+
+        /* =========================================================
+           4. THEME SWITCHER
+           ========================================================= */
+        const htmlEl = document.documentElement;
+        const fabThemeIcon = document.getElementById('fab-theme-icon');
+        const SVG_MOON = '<svg class="ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
+        const SVG_SUN = '<svg class="ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
+        const SVG_PLAY = '<svg class="ico-sm" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
+        const SVG_PAUSE = '<svg class="ico-sm" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>';
+
+        function applyThemeUI(mode) {
+            if (mode === 'dark') {
+                htmlEl.classList.add('dark');
+                fabThemeIcon.innerHTML = SVG_SUN;
+            } else {
+                htmlEl.classList.remove('dark');
+                fabThemeIcon.innerHTML = SVG_MOON;
+            }
+            try { localStorage.setItem('tm-theme', mode); } catch (e) {}
+        }
+
+        function toggleTheme() {
+            applyThemeUI(htmlEl.classList.contains('dark') ? 'light' : 'dark');
+        }
+
+        (function initTheme() {
+            let saved = null;
+            try { saved = localStorage.getItem('tm-theme'); } catch (e) {}
+            applyThemeUI(saved === 'dark' ? 'dark' : 'light');
+        })();
+
+        /* =========================================================
+           5. BOTTOM TAB NAVIGATION
+           ========================================================= */
+        function switchTab(tabName) {
+            const sections = ['clock', 'stopwatch', 'timer', 'timecalc', 'age'];
+            sections.forEach((id) => {
+                document.getElementById(id + '-section').classList.add('hidden');
+                document.getElementById('tab-' + id).classList.remove('active-tab');
+            });
+
+            const activeSection = document.getElementById(tabName + '-section');
+            activeSection.classList.remove('hidden');
+            activeSection.classList.remove('animate-fade-up');
+            void activeSection.offsetWidth;
+            activeSection.classList.add('animate-fade-up');
+            document.getElementById('tab-' + tabName).classList.add('active-tab');
+
+            if (tabName === 'timer') {
+                timerWheels.hr.syncVisual();
+                timerWheels.min.syncVisual();
+                timerWheels.sec.syncVisual();
+            } else if (tabName === 'age') {
+                dobWheels.month.syncVisual();
+                dobWheels.day.syncVisual();
+                dobWheels.year.syncVisual();
+            } else if (tabName === 'timecalc') {
+                tcWheels.hr.syncVisual();
+                tcWheels.min.syncVisual();
+                tcWheels.ampm.syncVisual();
+            }
+        }
+
+        /* =========================================================
+           6. REUSABLE SLIDING WHEEL PICKER (SILENT SYNC SAFE)
+           ========================================================= */
+        class WheelPicker {
+            constructor(containerEl, items, initialIndex = 0, onChange = null) {
+                this.el = containerEl;
+                this.items = items;
+                this.itemHeight = 44;
+                this.selectedIndex = initialIndex;
+                this.onChange = onChange;
+                this.scrollTimeout = null;
+                this.isSilentScroll = false;
+                this.isDragging = false;
+                this.startY = 0;
+                this.startScrollTop = 0;
+
+                this.render();
+                this.bindEvents();
+                this.setIndex(initialIndex, false, true);
+            }
+
+            render() {
+                this.el.innerHTML = '';
+                const topSpacer = document.createElement('div');
+                topSpacer.className = 'wheel-spacer';
+                this.el.appendChild(topSpacer);
+
+                this.itemNodes = this.items.map((item, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'wheel-item';
+                    div.textContent = typeof item === 'object' ? item.label : item;
+                    div.dataset.index = idx;
+                    div.addEventListener('click', () => this.setIndex(idx, true, false));
+                    this.el.appendChild(div);
+                    return div;
+                });
+
+                const bottomSpacer = document.createElement('div');
+                bottomSpacer.className = 'wheel-spacer';
+                this.el.appendChild(bottomSpacer);
+            }
+
+            bindEvents() {
+                this.el.addEventListener('scroll', () => {
+                    const idx = Math.round(this.el.scrollTop / this.itemHeight);
+                    const clamped = Math.max(0, Math.min(this.items.length - 1, idx));
+                    this.updateHighlight(clamped);
+
+                    if (this.isSilentScroll) return;
+
+                    clearTimeout(this.scrollTimeout);
+                    this.scrollTimeout = setTimeout(() => {
+                        if (this.selectedIndex !== clamped) {
+                            this.selectedIndex = clamped;
+                            if (this.onChange) this.onChange(this.getValue(), this.selectedIndex);
+                        }
+                    }, 55);
+                }, { passive: true });
+
+                this.el.addEventListener('mousedown', (e) => {
+                    this.isDragging = true;
+                    this.startY = e.pageY;
+                    this.startScrollTop = this.el.scrollTop;
+                });
+                window.addEventListener('mousemove', (e) => {
+                    if (!this.isDragging) return;
+                    const dy = e.pageY - this.startY;
+                    this.el.scrollTop = this.startScrollTop - dy;
+                });
+                window.addEventListener('mouseup', () => {
+                    if (!this.isDragging) return;
+                    this.isDragging = false;
+                    const idx = Math.round(this.el.scrollTop / this.itemHeight);
+                    this.setIndex(idx, true, false);
+                });
+            }
+
+            updateHighlight(centerIdx) {
+                this.itemNodes.forEach((node, i) => {
+                    node.classList.remove('selected', 'near');
+                    if (i === centerIdx) node.classList.add('selected');
+                    else if (Math.abs(i - centerIdx) === 1) node.classList.add('near');
+                });
+            }
+
+            setIndex(index, smooth = true, silent = false) {
+                const clamped = Math.max(0, Math.min(this.items.length - 1, index));
+                const changed = this.selectedIndex !== clamped;
+                this.selectedIndex = clamped;
+
+                if (silent) {
+                    this.isSilentScroll = true;
+                    clearTimeout(this.scrollTimeout);
+                }
+
+                this.el.scrollTo({
+                    top: clamped * this.itemHeight,
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+                this.updateHighlight(clamped);
+
+                if (silent) {
+                    setTimeout(() => { this.isSilentScroll = false; }, smooth ? 280 : 60);
+                } else if (changed && this.onChange) {
+                    this.onChange(this.getValue(), this.selectedIndex);
+                }
+            }
+
+            syncVisual() {
+                this.isSilentScroll = true;
+                this.el.scrollTop = this.selectedIndex * this.itemHeight;
+                this.updateHighlight(this.selectedIndex);
+                setTimeout(() => { this.isSilentScroll = false; }, 60);
+            }
+
+            setItems(newItems, keepIndex = true) {
+                this.items = newItems;
+                const nextIdx = keepIndex ? Math.min(this.selectedIndex, newItems.length - 1) : 0;
+                this.render();
+                this.setIndex(nextIdx, false, true);
+            }
+
+            getValue() {
+                const item = this.items[this.selectedIndex];
+                return typeof item === 'object' ? item.value : item;
+            }
+        }
+
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const rangeArr = (start, end) => Array.from({ length: end - start + 1 }, (_, i) => ({
+            label: pad2(start + i),
+            value: start + i
+        }));
+
+        /* =========================================================
+           7. OPTIMIZED 12-HOUR ANALOG & DIGITAL CLOCK
+           ========================================================= */
+        function buildClockFace() {
+            const marksGroup = document.getElementById('clock-marks');
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const cx = 130, cy = 130;
+
+            for (let i = 0; i < 60; i++) {
+                const angle = (i * 6) * (Math.PI / 180);
+                const isMajor = i % 5 === 0;
+                const rOuter = 115;
+                const rInner = isMajor ? 100 : 108;
+
+                const line = document.createElementNS(svgNS, 'line');
+                line.setAttribute('x1', cx + rInner * Math.sin(angle));
+                line.setAttribute('y1', cy - rInner * Math.cos(angle));
+                line.setAttribute('x2', cx + rOuter * Math.sin(angle));
+                line.setAttribute('y2', cy - rOuter * Math.cos(angle));
+                line.setAttribute('stroke', isMajor ? '#94a3b8' : '#cbd5e1');
+                line.setAttribute('stroke-width', isMajor ? '2.8' : '1.4');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('opacity', isMajor ? '0.92' : '0.65');
+                marksGroup.appendChild(line);
+            }
+
+            for (let num = 1; num <= 12; num++) {
+                const angle = (num * 30) * (Math.PI / 180);
+                const rText = 83;
+                const text = document.createElementNS(svgNS, 'text');
+                text.setAttribute('x', cx + rText * Math.sin(angle));
+                text.setAttribute('y', cy - rText * Math.cos(angle) + 5.5);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '15.5');
+                text.setAttribute('font-weight', '800');
+                text.setAttribute('fill', 'var(--clay-text-strong)');
+                text.textContent = num;
+                marksGroup.appendChild(text);
+            }
+        }
+        buildClockFace();
+
+        const clockRefs = {
+            hr: document.getElementById('clock-hr'),
+            min: document.getElementById('clock-min'),
+            sec: document.getElementById('clock-sec'),
+            ampm: document.getElementById('clock-ampm'),
+            date: document.getElementById('date-display'),
+            handSec: document.getElementById('hand-second'),
+            handMin: document.getElementById('hand-minute'),
+            handHr: document.getElementById('hand-hour')
+        };
+
+        let lastRenderedSec = -1;
+        let lastRenderedDayKey = '';
+
+        function updateClock() {
+            const now = new Date();
+            const rawHours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+
+            const secDeg = (seconds + ms / 1000) * 6;
+            const minDeg = (minutes + seconds / 60) * 6;
+            const hrDeg = ((rawHours % 12) + minutes / 60) * 30;
+
+            clockRefs.handSec.setAttribute('transform', `rotate(${secDeg} 130 130)`);
+            clockRefs.handMin.setAttribute('transform', `rotate(${minDeg} 130 130)`);
+            clockRefs.handHr.setAttribute('transform', `rotate(${hrDeg} 130 130)`);
+
+            if (seconds !== lastRenderedSec) {
+                lastRenderedSec = seconds;
+                const ampm = rawHours >= 12 ? 'PM' : 'AM';
+                const hours12 = rawHours % 12 || 12;
+
+                clockRefs.hr.textContent = pad2(hours12);
+                clockRefs.min.textContent = pad2(minutes);
+                clockRefs.sec.textContent = pad2(seconds);
+                clockRefs.ampm.textContent = ampm;
+
+                const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+                if (dayKey !== lastRenderedDayKey) {
+                    lastRenderedDayKey = dayKey;
+                    const weekdayStr = now.toLocaleDateString('en-US', { weekday: 'long' });
+                    const monthStr = now.toLocaleDateString('en-US', { month: 'long' });
+                    clockRefs.date.textContent = `${weekdayStr}, ${now.getDate()} ${monthStr} ${now.getFullYear()}`;
+                }
+
+            }
+
+            requestAnimationFrame(updateClock);
+        }
+
+        updateClock();
+
+        /* =========================================================
+           9. STOPWATCH (RAF + SPLIT LAP TIME)
+           ========================================================= */
+        let swRaf = null;
+        let swStartTime = 0;
+        let swElapsedTime = 0;
+        let swLastLapTime = 0;
+        let swRunning = false;
+        let swLapCount = 0;
+
+        function formatStopwatchParts(ms) {
+            let totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            totalSeconds %= 3600;
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            const centis = Math.floor((ms % 1000) / 10);
+            return { h: pad2(hours), m: pad2(mins), s: pad2(secs), c: pad2(centis) };
+        }
+
+        function updateStopwatchDisplay(ms) {
+            const p = formatStopwatchParts(ms);
+            document.getElementById('sw-hours').textContent = p.h;
+            document.getElementById('sw-mins').textContent = p.m;
+            document.getElementById('sw-secs').textContent = p.s;
+            document.getElementById('sw-ms').textContent = '.' + p.c;
+        }
+
+        function tickStopwatch() {
+            if (!swRunning) return;
+            swElapsedTime = Date.now() - swStartTime;
+            updateStopwatchDisplay(swElapsedTime);
+            swRaf = requestAnimationFrame(tickStopwatch);
+        }
+
+        function startStopwatch() {
+            if (swRunning) return;
+            swRunning = true;
+            swStartTime = Date.now() - swElapsedTime;
+            document.getElementById('sw-start').classList.add('hidden');
+            document.getElementById('sw-pause').classList.remove('hidden');
+            swRaf = requestAnimationFrame(tickStopwatch);
+        }
+
+        function pauseStopwatch() {
+            if (!swRunning) return;
+            swRunning = false;
+            cancelAnimationFrame(swRaf);
+            document.getElementById('sw-start').classList.remove('hidden');
+            document.getElementById('sw-pause').classList.add('hidden');
+        }
+
+        function recordLap() {
+            if (swElapsedTime === 0) {
+                showToast('Start the stopwatch first to record a lap');
+                return;
+            }
+            swLapCount++;
+            const splitMs = swElapsedTime - swLastLapTime;
+            swLastLapTime = swElapsedTime;
+
+            const pTotal = formatStopwatchParts(swElapsedTime);
+            const pSplit = formatStopwatchParts(splitMs);
+
+            const wrapper = document.getElementById('sw-laps-wrapper');
+            const list = document.getElementById('sw-laps-list');
+            wrapper.classList.remove('hidden');
+
+            const row = document.createElement('div');
+            row.className = 'lap-row animate-fade-up';
+            row.innerHTML = `
+                <span style="color:var(--accent-indigo);">Lap #${swLapCount}</span>
+                <span>
+                    <span style="color:var(--clay-subtle);margin-right:8px;">+${pSplit.m}:${pSplit.s}.${pSplit.c}</span>
+                    ${pTotal.h}:${pTotal.m}:${pTotal.s}<span style="color:#d946ef;">.${pTotal.c}</span>
+                </span>
+            `;
+            list.prepend(row);
+        }
+
+        function resetStopwatch() {
+            pauseStopwatch();
+            swElapsedTime = 0;
+            swLastLapTime = 0;
+            swLapCount = 0;
+            updateStopwatchDisplay(0);
+            document.getElementById('sw-laps-list').innerHTML = '';
+            document.getElementById('sw-laps-wrapper').classList.add('hidden');
+        }
+
+        /* =========================================================
+           10. TIMER (DRIFT-FREE + PAUSE / RESUME)
+           ========================================================= */
+        const timerWheels = {
+            hr: new WheelPicker(document.getElementById('wheel-timer-hr'), rangeArr(0, 23), 0),
+            min: new WheelPicker(document.getElementById('wheel-timer-min'), rangeArr(0, 59), 5),
+            sec: new WheelPicker(document.getElementById('wheel-timer-sec'), rangeArr(0, 59), 0),
+        };
+
+        let timerInterval = null;
+        let timerRemainingMs = 0;
+        let timerEndTime = 0;
+        let timerState = 'idle';
+
+        function updateTimerDisplay(ms) {
+            const totalSecs = Math.ceil(Math.max(0, ms) / 1000);
+            const h = Math.floor(totalSecs / 3600);
+            const rem = totalSecs % 3600;
+            const m = Math.floor(rem / 60);
+            const s = rem % 60;
+            document.getElementById('timer-display').textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+        }
+
+        function toggleTimer() {
+            ensureAudioContext();
+            const startBtn = document.getElementById('timer-start-btn');
+            const statusText = document.getElementById('timer-status-text');
+
+            if (timerState === 'running') {
+                clearInterval(timerInterval);
+                timerRemainingMs = Math.max(0, timerEndTime - Date.now());
+                timerState = 'paused';
+                startBtn.className = 'clay-btn clay-btn-emerald pill-action-btn';
+                startBtn.innerHTML = SVG_PLAY + ' RESUME';
+                statusText.textContent = 'Paused';
+                return;
+            }
+
+            if (timerState === 'idle') {
+                const hrs = timerWheels.hr.getValue();
+                const mins = timerWheels.min.getValue();
+                const secs = timerWheels.sec.getValue();
+                timerRemainingMs = ((hrs * 3600) + (mins * 60) + secs) * 1000;
+                if (timerRemainingMs <= 0) {
+                    showToast('Slide the wheels to set a duration first');
+                    return;
+                }
+                document.getElementById('timer-input').classList.add('hidden');
+                document.getElementById('timer-display-container').classList.remove('hidden');
+            }
+
+            timerState = 'running';
+            timerEndTime = Date.now() + timerRemainingMs;
+            startBtn.className = 'clay-btn clay-btn-amber pill-action-btn';
+            startBtn.innerHTML = SVG_PAUSE + ' PAUSE';
+            statusText.textContent = 'Counting Down...';
+
+            updateTimerDisplay(timerRemainingMs);
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const left = timerEndTime - Date.now();
+                if (left > 0) {
+                    timerRemainingMs = left;
+                    updateTimerDisplay(left);
+                } else {
+                    clearInterval(timerInterval);
+                    timerRemainingMs = 0;
+                    timerState = 'idle';
+                    updateTimerDisplay(0);
+                    playTonePattern('melody', 0.9);
+                    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+                    showModal({
+                        title: "Time's Up!",
+                        body: 'Your countdown timer has finished.',
+                        buttons: [{
+                            text: 'Awesome',
+                            classes: 'clay-btn-indigo',
+                            onClick: () => resetTimer()
+                        }]
+                    });
+                }
+            }, 200);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerState = 'idle';
+            timerRemainingMs = 0;
+            const startBtn = document.getElementById('timer-start-btn');
+            startBtn.className = 'clay-btn clay-btn-indigo pill-action-btn';
+            startBtn.innerHTML = SVG_PLAY + ' START';
+            document.getElementById('timer-input').classList.remove('hidden');
+            document.getElementById('timer-display-container').classList.add('hidden');
+            timerWheels.hr.syncVisual();
+            timerWheels.min.syncVisual();
+            timerWheels.sec.syncVisual();
+        }
+
+        /* =========================================================
+           11. TIME DURATION CALCULATOR
+           ========================================================= */
+        let tcTarget = 'start';
+        const tcState = {
+            start: { hr: 9, min: 0, ampm: 'AM' },
+            end: { hr: 5, min: 30, ampm: 'PM' }
+        };
+
+        const tcHours = Array.from({ length: 12 }, (_, i) => ({ label: pad2(i + 1), value: i + 1 }));
+        const tcMins = rangeArr(0, 59);
+        const tcAmPm = [{ label: 'AM', value: 'AM' }, { label: 'PM', value: 'PM' }];
+
+        function syncTimeCalcFromWheel() {
+            tcState[tcTarget].hr = tcWheels.hr.getValue();
+            tcState[tcTarget].min = tcWheels.min.getValue();
+            tcState[tcTarget].ampm = tcWheels.ampm.getValue();
+            updateTimeCalcLabels();
+            calculateTimeDifference();
+        }
+
+        const tcWheels = {
+            hr: new WheelPicker(document.getElementById('wheel-tc-hr'), tcHours, 8, syncTimeCalcFromWheel),
+            min: new WheelPicker(document.getElementById('wheel-tc-min'), tcMins, 0, syncTimeCalcFromWheel),
+            ampm: new WheelPicker(document.getElementById('wheel-tc-ampm'), tcAmPm, 0, syncTimeCalcFromWheel),
+        };
+
+        function updateTimeCalcLabels() {
+            document.getElementById('tc-start-label').textContent =
+                `${pad2(tcState.start.hr)}:${pad2(tcState.start.min)} ${tcState.start.ampm}`;
+            document.getElementById('tc-end-label').textContent =
+                `${pad2(tcState.end.hr)}:${pad2(tcState.end.min)} ${tcState.end.ampm}`;
+        }
+
+        function setTimeCalcTarget(target) {
+            tcTarget = target;
+            document.getElementById('tc-btn-start').classList.toggle('active', target === 'start');
+            document.getElementById('tc-btn-end').classList.toggle('active', target === 'end');
+
+            const cur = tcState[target];
+            tcWheels.hr.setIndex(cur.hr - 1, true, true);
+            tcWheels.min.setIndex(cur.min, true, true);
+            tcWheels.ampm.setIndex(cur.ampm === 'AM' ? 0 : 1, true, true);
+        }
+
+        function to24Minutes(t) {
+            let h = t.hr % 12;
+            if (t.ampm === 'PM') h += 12;
+            return h * 60 + t.min;
+        }
+
+        function calculateTimeDifference() {
+            const startM = to24Minutes(tcState.start);
+            const endM = to24Minutes(tcState.end);
+            let diff = endM - startM;
+            if (diff < 0) diff += 24 * 60;
+            const h = Math.floor(diff / 60);
+            const m = diff % 60;
+            document.getElementById('tc-result').textContent = `${h}h ${pad2(m)}m`;
+        }
+        updateTimeCalcLabels();
+        calculateTimeDifference();
+
+        /* =========================================================
+           12. AGE / BIRTH CALCULATOR (UTC SAFE)
+           ========================================================= */
+        const monthNames = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        const currentYear = new Date().getFullYear();
+        const yearItems = Array.from({ length: currentYear - 1920 + 1 }, (_, i) => ({
+            label: String(1920 + i),
+            value: 1920 + i
+        }));
+        const monthItems = monthNames.map((name, idx) => ({ label: name, value: idx }));
+        const makeDayItems = (daysInMonth) => Array.from({ length: daysInMonth }, (_, i) => ({
+            label: String(i + 1),
+            value: i + 1
+        }));
+
+        function getDaysInMonth(year, monthIdx) {
+            return new Date(year, monthIdx + 1, 0).getDate();
+        }
+
+        const defaultYearIdx = Math.max(0, yearItems.findIndex((y) => y.value === 2000));
+        const dobWheels = {};
+
+        function syncDobDaysAndAutoCalc() {
+            if (!dobWheels.month || !dobWheels.year || !dobWheels.day) return;
+            const y = dobWheels.year.getValue();
+            const m = dobWheels.month.getValue();
+            const maxDays = getDaysInMonth(y, m);
+            if (dobWheels.day.items.length !== maxDays) {
+                dobWheels.day.setItems(makeDayItems(maxDays), true);
+            }
+            calculateAge();
+        }
+
+        dobWheels.month = new WheelPicker(document.getElementById('wheel-dob-month'), monthItems, 0, syncDobDaysAndAutoCalc);
+        dobWheels.day = new WheelPicker(document.getElementById('wheel-dob-day'), makeDayItems(31), 0, calculateAge);
+        dobWheels.year = new WheelPicker(document.getElementById('wheel-dob-year'), yearItems, defaultYearIdx, syncDobDaysAndAutoCalc);
+
+        function calculateAge() {
+            const year = dobWheels.year.getValue();
+            const month = dobWheels.month.getValue();
+            const day = dobWheels.day.getValue();
+
+            const now = new Date();
+            const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            const dobUTC = Date.UTC(year, month, day);
+
+            if (dobUTC > todayUTC) {
+                document.getElementById('age-years').textContent = '--';
+                document.getElementById('age-months').textContent = '--';
+                document.getElementById('age-days').textContent = '--';
+                document.getElementById('age-total-days').textContent = '--';
+                document.getElementById('age-next-bday').textContent = 'Select a date in the past';
+                return;
+            }
+
+            let years = now.getFullYear() - year;
+            let months = now.getMonth() - month;
+            let days = now.getDate() - day;
+
+            if (days < 0) {
+                months--;
+                const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+                days += prevMonthDays;
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            const totalDays = Math.floor((todayUTC - dobUTC) / 86400000);
+
+            let nextBdayYear = now.getFullYear();
+            let nextBdayUTC = Date.UTC(nextBdayYear, month, Math.min(day, getDaysInMonth(nextBdayYear, month)));
+            if (nextBdayUTC < todayUTC) {
+                nextBdayYear++;
+                nextBdayUTC = Date.UTC(nextBdayYear, month, Math.min(day, getDaysInMonth(nextBdayYear, month)));
+            }
+            const daysToBday = Math.round((nextBdayUTC - todayUTC) / 86400000);
+
+            document.getElementById('age-years').textContent = years;
+            document.getElementById('age-months').textContent = months;
+            document.getElementById('age-days').textContent = days;
+            document.getElementById('age-total-days').textContent = totalDays.toLocaleString();
+            document.getElementById('age-next-bday').textContent =
+                daysToBday === 0 ? 'Happy Birthday Today!' : `Next birthday in ${daysToBday} day${daysToBday === 1 ? '' : 's'}`;
+        }
+
+        calculateAge();
+    </script>
+</body>
+</html>

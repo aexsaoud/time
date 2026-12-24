@@ -1,0 +1,20 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "fullscreen",
+  "name": "Time Master",
+  "orientation": "any",
+  "scope": "/time/",
+  "short_name": "Time",
+  "start_url": "/time/",
+  "theme_color": "#ffffff",
+  "id": "https://aexsaoud.github.io/time/",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
